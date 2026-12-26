@@ -18,16 +18,32 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Install aria2
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq aria2
+
       - name: Download ISO from mirror
         run: |
           set -euo pipefail
           URL="${{ vars.ISO_URL || 'https://aka.doubaocdn.com/s/CXNofznYr7' }}"
           echo "Downloading $URL"
-          curl -L --retry 10 --retry-delay 5 --retry-all-errors -C - -o WinDroid-OS-1.0-amd64.iso "$URL"
+          aria2c -x 16 -s 16 -k 1M --file-allocation=none --max-tries=30 --retry-wait=5 \
+            --console-log-level=notice --summary-interval=30 \
+            --allow-overwrite=true --auto-file-renaming=false \
+            -d . -o WinDroid-OS-1.0-amd64.iso "$URL" || true
+          ls -la WinDroid-OS-1.0-amd64.iso || true
+          SIZE=0; [ -f WinDroid-OS-1.0-amd64.iso ] && SIZE=$(stat -c%s WinDroid-OS-1.0-amd64.iso)
+          echo "size after aria2 = $SIZE"
+          if [ "$SIZE" -ne 1761503232 ]; then
+            echo "falling back to curl resume"
+            curl -L --retry 50 --retry-delay 5 --retry-all-errors -C - -o WinDroid-OS-1.0-amd64.iso "$URL"
+          fi
           ls -la WinDroid-OS-1.0-amd64.iso
           SIZE=$(stat -c%s WinDroid-OS-1.0-amd64.iso)
           echo "size=$SIZE"
-          test "$SIZE" -gt 1500000000
+          test "$SIZE" -eq 1761503232
 
       - name: Verify SHA256
         run: |
@@ -35,7 +51,7 @@ jobs:
           EXPECT="${{ vars.ISO_SHA256 || 'dff329b5649af5e347e1848e0997ed36b1fc860496998f6d969d9595ba334aae' }}"
           SUM=$(sha256sum WinDroid-OS-1.0-amd64.iso | awk '{print $1}')
           echo "sha256=$SUM"
-          if [ -n "$EXPECT" ] && [ "$SUM" != "$EXPECT" ]; then echo "SHA256 mismatch (got $SUM, expect $EXPECT)"; exit 1; fi
+          test "$SUM" = "$EXPECT"
 
       - name: Create / update GitHub Release
         env:
