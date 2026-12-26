@@ -1,0 +1,47 @@
+name: Publish ISO release asset
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - ".github/workflows/release.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download ISO from mirror
+        run: |
+          set -euo pipefail
+          URL="${{ vars.ISO_URL || 'https://aka.doubaocdn.com/s/CXNofznYr7' }}"
+          echo "Downloading $URL"
+          curl -L --retry 10 --retry-delay 5 --retry-all-errors -C - -o WinDroid-OS-1.0-amd64.iso "$URL"
+          ls -la WinDroid-OS-1.0-amd64.iso
+          SIZE=$(stat -c%s WinDroid-OS-1.0-amd64.iso)
+          echo "size=$SIZE"
+          test "$SIZE" -gt 1500000000
+
+      - name: Verify SHA256
+        run: |
+          set -euo pipefail
+          EXPECT="${{ vars.ISO_SHA256 || 'dff329b5649af5e347e1848e0997ed36b1fc860496998f6d969d9595ba334aae' }}"
+          SUM=$(sha256sum WinDroid-OS-1.0-amd64.iso | awk '{print $1}')
+          echo "sha256=$SUM"
+          if [ -n "$EXPECT" ] && [ "$SUM" != "$EXPECT" ]; then echo "SHA256 mismatch (got $SUM, expect $EXPECT)"; exit 1; fi
+
+      - name: Create / update GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release view v1.0 >/dev/null 2>&1 || gh release create v1.0 --title "WinDroid OS 1.0" --notes-file RELEASE_NOTES.md
+          gh release upload v1.0 WinDroid-OS-1.0-amd64.iso --clobber
+          gh release view v1.0 --json assets --jq '.assets[] | .name + " " + (.size|tostring) + " " + .url'
