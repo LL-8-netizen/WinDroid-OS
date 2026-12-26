@@ -10,6 +10,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: publish-iso
+  cancel-in-progress: true
+
 jobs:
   publish:
     runs-on: ubuntu-latest
@@ -27,7 +31,7 @@ jobs:
       - name: Download ISO from mirror
         run: |
           set -euo pipefail
-          URL="${{ vars.ISO_URL || 'https://aka.doubaocdn.com/s/CXNofznYr7' }}"
+          URL="${{ vars.ISO_URL || 'https://aka.doubaocdn.com/s/ZXgB21f4F6' }}"
           echo "Downloading $URL"
           aria2c -x 16 -s 16 -k 1M --file-allocation=none --max-tries=30 --retry-wait=5 \
             --console-log-level=notice --summary-interval=30 \
@@ -36,19 +40,19 @@ jobs:
           ls -la WinDroid-OS-1.0-amd64.iso || true
           SIZE=0; [ -f WinDroid-OS-1.0-amd64.iso ] && SIZE=$(stat -c%s WinDroid-OS-1.0-amd64.iso)
           echo "size after aria2 = $SIZE"
-          if [ "$SIZE" -ne 1761503232 ]; then
+          if [ "$SIZE" -ne 1763743744 ]; then
             echo "falling back to curl resume"
             curl -L --retry 50 --retry-delay 5 --retry-all-errors -C - -o WinDroid-OS-1.0-amd64.iso "$URL"
           fi
           ls -la WinDroid-OS-1.0-amd64.iso
           SIZE=$(stat -c%s WinDroid-OS-1.0-amd64.iso)
           echo "size=$SIZE"
-          test "$SIZE" -eq 1761503232
+          test "$SIZE" -eq 1763743744
 
       - name: Verify SHA256
         run: |
           set -euo pipefail
-          EXPECT="${{ vars.ISO_SHA256 || 'dff329b5649af5e347e1848e0997ed36b1fc860496998f6d969d9595ba334aae' }}"
+          EXPECT="${{ vars.ISO_SHA256 || '44abbf6184b12bd22cbeff111994ad8be11f1ebbb65580cd78d08e09d2b03b62' }}"
           SUM=$(sha256sum WinDroid-OS-1.0-amd64.iso | awk '{print $1}')
           echo "sha256=$SUM"
           test "$SUM" = "$EXPECT"
@@ -59,5 +63,6 @@ jobs:
         run: |
           set -euo pipefail
           gh release view v1.0 >/dev/null 2>&1 || gh release create v1.0 --title "WinDroid OS 1.0" --notes-file RELEASE_NOTES.md
+          gh release edit v1.0 --notes-file RELEASE_NOTES.md || true
           gh release upload v1.0 WinDroid-OS-1.0-amd64.iso --clobber
           gh release view v1.0 --json assets --jq '.assets[] | .name + " " + (.size|tostring) + " " + .url'
