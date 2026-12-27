@@ -31,29 +31,29 @@ jobs:
       - name: Download ISO from mirror
         run: |
           set -euo pipefail
-          URL="${{ vars.ISO_URL || 'https://aka.doubaocdn.com/s/yLiguUm4UC' }}"
+          URL="${{ vars.ISO_URL || 'https://aka.doubaocdn.com/s/bnApytFSQs' }}"
           echo "Downloading $URL"
           aria2c -x 16 -s 16 -k 1M --file-allocation=none --max-tries=30 --retry-wait=5 \
             --console-log-level=notice --summary-interval=30 \
             --allow-overwrite=true --auto-file-renaming=false \
-            -d . -o WinDroid-OS-2.0-amd64.iso "$URL" || true
-          ls -la WinDroid-OS-2.0-amd64.iso || true
-          SIZE=0; [ -f WinDroid-OS-2.0-amd64.iso ] && SIZE=$(stat -c%s WinDroid-OS-2.0-amd64.iso)
+            -d . -o WinDroid-OS-3.0-amd64.iso "$URL" || true
+          ls -la WinDroid-OS-3.0-amd64.iso || true
+          SIZE=0; [ -f WinDroid-OS-3.0-amd64.iso ] && SIZE=$(stat -c%s WinDroid-OS-3.0-amd64.iso)
           echo "size after aria2 = $SIZE"
-          if [ "$SIZE" -ne 1764698112 ]; then
+          if [ "$SIZE" -ne 1768620032 ]; then
             echo "falling back to curl resume"
-            curl -L --retry 50 --retry-delay 5 --retry-all-errors -C - -o WinDroid-OS-2.0-amd64.iso "$URL"
+            curl -L --retry 50 --retry-delay 5 --retry-all-errors -C - -o WinDroid-OS-3.0-amd64.iso "$URL"
           fi
-          ls -la WinDroid-OS-2.0-amd64.iso
-          SIZE=$(stat -c%s WinDroid-OS-2.0-amd64.iso)
+          ls -la WinDroid-OS-3.0-amd64.iso
+          SIZE=$(stat -c%s WinDroid-OS-3.0-amd64.iso)
           echo "size=$SIZE"
-          test "$SIZE" -eq 1764698112
+          test "$SIZE" -eq 1768620032
 
       - name: Verify SHA256
         run: |
           set -euo pipefail
-          EXPECT="${{ vars.ISO_SHA256 || '9226d239e9b77d26958d73a49a99affc9229b503b201b42eb239aa2c679df7dd' }}"
-          SUM=$(sha256sum WinDroid-OS-2.0-amd64.iso | awk '{print $1}')
+          EXPECT="${{ vars.ISO_SHA256 || '402e59615640556d75f3d9731eb77b84a873aeb52c72c914aa6dbe5d65a8181d' }}"
+          SUM=$(sha256sum WinDroid-OS-3.0-amd64.iso | awk '{print $1}')
           echo "sha256=$SUM"
           test "$SUM" = "$EXPECT"
 
@@ -62,7 +62,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh release view v2.0 >/dev/null 2>&1 || gh release create v2.0 --title "WinDroid OS 2.0 Seven" --notes-file RELEASE_NOTES.md
-          gh release edit v2.0 --notes-file RELEASE_NOTES.md || true
-          gh release upload v2.0 WinDroid-OS-2.0-amd64.iso --clobber
-          gh release view v2.0 --json assets --jq '.assets[] | .name + " " + (.size|tostring) + " " + .url'
+          gh release view v3.0 >/dev/null 2>&1 || gh release create v3.0 --title "WinDroid OS 3.0" --notes-file RELEASE_NOTES.md
+          gh release edit v3.0 --notes-file RELEASE_NOTES.md || true
+          gh release upload v3.0 WinDroid-OS-3.0-amd64.iso --clobber
+          gh release view v3.0 --json assets --jq '.assets[] | .name + " " + (.size|tostring) + " " + .url'
