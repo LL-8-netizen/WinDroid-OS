@@ -15,7 +15,7 @@ WinDroid OS 是一个 **Windows 10 风格桌面的 Linux 系统**（基于 Ubunt
 | `WinDroid-OS-1.0-amd64.iso` | 可引导安装镜像（约 1.7 GB），写入 U 盘或直接在 VMware / VirtualBox / QEMU 中启动 |
 
 校验（可选）：`certutil -hashfile WinDroid-OS-1.0-amd64.iso SHA256`
-（本版 ISO SHA256：`44abbf6184b12bd22cbeff111994ad8be11f1ebbb65580cd78d08e09d2b03b62`）
+（本版 ISO SHA256：`8732ee6b0151bce9f6a5b7bcb180db3f5419bc3ed5c29b23eae24970ca1917a3`）
 
 ## 内置能力
 
@@ -25,9 +25,14 @@ WinDroid OS 是一个 **Windows 10 风格桌面的 Linux 系统**（基于 Ubunt
   磁贴开始菜单（左侧“所有应用”列表 + 右侧大、小磁贴 + 电源菜单）、操作中心（快速操作 + 关机 / 重启）。
 - **桌面图标与右键菜单**：此电脑、Firefox 浏览器、虚拟按键、驱动管理、使用说明.txt，
   右键可新建 / 运行 EXE / 安装 APK / 打开终端。
-- **Windows 7 Aero 原版鼠标指针**：导入 13 个 Windows 7 Aero 原版 `.cur / .ani` 指针（箭头、忙碌、文本、
-  手型、移动、各方向缩放、帮助、禁止等）并转换为 Xcursor 主题 `Win7Aero`（32px），
-  同时为 VMware / 通用显卡启用软件光标渲染，解决虚拟机下鼠标看不见的问题。
+- **鼠标光标双保险（Win7 Aero 原生指针）**：
+  1. 导入 Windows 7 Aero 原版 13 个 `.cur / .ani` 指针（箭头、忙碌、文本、手型、移动、缩放、帮助、禁止等）
+     转换为 Xcursor 主题 `Win7Aero`（32px）；
+  2. 指针叠加层：直接用 Win7 Aero 原版箭头位图绘制一个 32×32、置顶、鼠标穿透的指针窗口，
+     每 15ms 跟随鼠标位置并在鼠标移动 / 静止时持续置顶（开始菜单、提示框、窗口之上），
+     即使虚拟机完全不显示硬件光标也能看到白箭头；安装程序和桌面 Shell 均已启用；
+  3. 全驱动软件光标：Xorg 配置对所有显卡驱动（VMware / modesetting / fbdev / vesa / Intel / AMD / NVIDIA）
+     统一关闭 HWcursor、启用 SWcursor，由 X 服务器直接绘制光标（不依赖 VMware 硬件光标）。
 - **内置浏览器**：Firefox ESR 中文版，已做开箱默认设置。
 - **运行 EXE**：Wine，双击 `.exe` 或在开始菜单选择“运行 EXE 程序…”。
 - **运行 APK**：Waydroid（原生 Android 11 容器，**不是模拟器**），双击 `.apk` 安装运行；
@@ -58,7 +63,7 @@ WinDroid OS 是一个 **Windows 10 风格桌面的 Linux 系统**（基于 Ubunt
 - 桌面：Xorg + Openbox + 自研 Win10 风格 Shell（PyQt5）
 - 浏览器：Firefox ESR 153（zh-CN）
 - 兼容层：Wine（EXE）、Waydroid / LineageOS 18.1（APK）
-- 光标主题：Win7Aero（Windows 7 Aero 原版指针，32px）+ 软件光标回退
+- 光标：Win7Aero 原版指针（32px）+ 桌面指针叠加层 + 全驱动 Xorg 软件光标
 
 ## 已知说明
 

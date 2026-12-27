@@ -4,10 +4,16 @@ Windows 10 风格桌面的 Linux 系统（Ubuntu 22.04 LTS 基座 · Linux 7.3 �
 
 ## 下载文件
 
-- `WinDroid-OS-1.0-amd64.iso` —— 可引导安装镜像（1,763,743,744 字节，建议 4 GB 以上内存）
-  - SHA256：`44abbf6184b12bd22cbeff111994ad8be11f1ebbb65580cd78d08e09d2b03b62`
+- `WinDroid-OS-1.0-amd64.iso` —— 可引导安装镜像（1,764,157,440 字节，建议 4 GB 以上内存）
+  - SHA256：`8732ee6b0151bce9f6a5b7bcb180db3f5419bc3ed5c29b23eae24970ca1917a3`
 
 ## 本版更新（1.0 正式版）
+
+- 🖱 **鼠标光标双保险（VMware 下必现）**：在 Xcursor 主题 Win7Aero 基础上新增「指针叠加层」——
+  用 Win7 Aero 原版箭头位图绘制 32×32 置顶、鼠标穿透指针窗口，15ms 跟随鼠标并在移动 / 悬停时持续置顶
+  （盖在开始菜单、提示框与窗口之上），安装程序与桌面 Shell 均已集成；Xorg 光标配置对所有显卡驱动
+  （vmware / modesetting / fbdev / vesa / intel / amdgpu / radeon / nouveau）统一关闭硬件光标、启用软件光标，
+  即使虚拟机不显示硬件光标也能看到 Win7 原版白箭头。
 
 - 🖱 **导入 Windows 7 Aero 原版鼠标指针**：把 Win7 Aero 原版 13 个 `.cur / .ani` 指针（标准箭头、忙碌、后台运行、
   文本选择、手型链接、移动、上下 / 左右 / 斜向缩放、帮助选择、笔、禁止、向上）转换为 Xcursor 主题
