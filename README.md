@@ -16,9 +16,11 @@ WinDroid OS 是一个 **类 Windows 桌面体验的 Linux 系统**（Ubuntu 22.0
 | `WinDroid-OS-3.0-amd64.iso` | 可引导安装镜像（约 1.7 GB），写入 U 盘或直接在 VMware / VirtualBox / QEMU 中启动 |
 
 校验（可选）：`certutil -hashfile WinDroid-OS-3.0-amd64.iso SHA256`
-（本版 ISO SHA256：`402e59615640556d75f3d9731eb77b84a873aeb52c72c914aa6dbe5d65a8181d`）
+（本版 ISO SHA256：`bbea7cd44dd057c2709afe8f4e9b693fefb4611111a984ef026ed030a8b77e02`）
 
 ## 3.0 更新亮点
+
+- 🟦 **全新自研开始按钮图标**：任务栏开始按钮与欢迎界面左上角不再使用微软四色窗旗 / 四格窗标，换成 WinDroid 自研的 **W 徽标**（玻璃圆球 + 白色 W 字母 / 圆环 W），和微软完全无关。
 
 - 🖼 **全新非 Windows 风格壁纸 + 个性化换壁纸**：默认改为极光雪山（另有海崖黄昏、深空流光、晨雾竹林），
   桌面右键 / 开始菜单 →「个性化」可选内置壁纸、浏览本地图片、一键应用，桌面约 2 秒内自动刷新并记住选择。

@@ -31,7 +31,7 @@ jobs:
       - name: Download ISO from mirror
         run: |
           set -euo pipefail
-          URL="${{ vars.ISO_URL || 'https://aka.doubaocdn.com/s/bnApytFSQs' }}"
+          URL="${{ vars.ISO_URL || 'https://aka.doubaocdn.com/s/oWIdXvqj3I' }}"
           echo "Downloading $URL"
           aria2c -x 16 -s 16 -k 1M --file-allocation=none --max-tries=30 --retry-wait=5 \
             --console-log-level=notice --summary-interval=30 \
@@ -40,19 +40,19 @@ jobs:
           ls -la WinDroid-OS-3.0-amd64.iso || true
           SIZE=0; [ -f WinDroid-OS-3.0-amd64.iso ] && SIZE=$(stat -c%s WinDroid-OS-3.0-amd64.iso)
           echo "size after aria2 = $SIZE"
-          if [ "$SIZE" -ne 1768620032 ]; then
+          if [ "$SIZE" -ne 1768652800 ]; then
             echo "falling back to curl resume"
             curl -L --retry 50 --retry-delay 5 --retry-all-errors -C - -o WinDroid-OS-3.0-amd64.iso "$URL"
           fi
           ls -la WinDroid-OS-3.0-amd64.iso
           SIZE=$(stat -c%s WinDroid-OS-3.0-amd64.iso)
           echo "size=$SIZE"
-          test "$SIZE" -eq 1768620032
+          test "$SIZE" -eq 1768652800
 
       - name: Verify SHA256
         run: |
           set -euo pipefail
-          EXPECT="${{ vars.ISO_SHA256 || '402e59615640556d75f3d9731eb77b84a873aeb52c72c914aa6dbe5d65a8181d' }}"
+          EXPECT="${{ vars.ISO_SHA256 || 'bbea7cd44dd057c2709afe8f4e9b693fefb4611111a984ef026ed030a8b77e02' }}"
           SUM=$(sha256sum WinDroid-OS-3.0-amd64.iso | awk '{print $1}')
           echo "sha256=$SUM"
           test "$SUM" = "$EXPECT"
